@@ -12,6 +12,13 @@ datasources:
     uid: loki_ds
     access: proxy
     url: http://loki:3100
+    jsonData:
+      derivedFields:
+        - datasourceUid: tempo_ds
+          matcherRegex: "\"traceId\":\\s*\"(\\w+)\""
+          name: TraceID
+          url: "$${__value.raw}"
+          urlDisplayLabel: "View Trace"
 
   - name: Tempo
     type: tempo
@@ -27,10 +34,12 @@ datasources:
         hide: false
       tracesToLogs:
         datasourceUid: 'loki_ds'
-        tags: ['job', 'instance', 'pod', 'namespace']
-        mappedTags: ['service.name']
-        mapTagNamesEnabled: false
-        spanStartTimeShiftDN: '0'
-        spanEndTimeShiftUP: '0'
-        filterByTraceID: false
+        tags: ['service.name']
+        mapTagNamesEnabled: true
+        mappedTags:
+          - key: 'service.name'
+            value: 'appName'
+        filterByTraceID: true
         filterBySpanID: false
+        spanStartTimeShiftDN: '1s'
+        panEndTimeShiftUP: '1s'
